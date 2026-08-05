@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16201C">
+<title>Autour des Assions — carnet de terrain</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+
+<style>
+:root{
+  --nuit:#16201C;
+  --calcaire:#EDE7D8;
+  --chassezac:#3E8C82;
+  --chataigne:#A6532E;
+  --grotte:#5C6B74;
+  --garrigue:#6B7A45;
+  --eclipse-or:#D7A855;
+  --plum:#7A5C6E;
+  --steel:#3D5A80;
+  --bronze:#8A6D3F;
+  --wine:#7A3B42;
+}
+
+*,*::before,*::after{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--calcaire);
+  color:var(--nuit);
+  font-family:'IBM Plex Sans',sans-serif;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+img,svg{display:block;max-width:100%;}
+a{color:inherit;}
+:focus-visible{outline:2px solid var(--eclipse-or);outline-offset:2px;}
+
+/* ---------- header / hero ---------- */
+header.hero{
+  background:var(--nuit);
+  color:var(--calcaire);
+  padding:2.8rem 1.25rem 2.1rem;
+  text-align:center;
+}
+.eyebrow-light{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.72rem;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  opacity:.65;
+  margin:0 0 .9rem;
+}
+h1{
+  font-family:'Fraunces',serif;
+  font-weight:600;
+  font-size:clamp(2.1rem,6vw,3.4rem);
+  margin:0 0 .7rem;
+  letter-spacing:-.01em;
+}
+.hero-sub{
+  font-size:.98rem;
+  max-width:480px;
+  margin:0 auto 1.9rem;
+  opacity:.85;
+}
+.sun-arc{max-width:420px;margin:0 auto;}
+.sun-arc text{font-family:'IBM Plex Mono',monospace;fill:var(--calcaire);}
+.sun-arc .lbl{font-size:9px;letter-spacing:.06em;opacity:.75;}
+.sun-arc .lbl-sm{font-size:10.5px;opacity:.95;}
+.svg-caption{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.66rem;
+  letter-spacing:.09em;
+  opacity:.68;
+  margin:.7rem 0 0;
+}
+.hero>*{animation:rise .7s ease both;}
+.hero .eyebrow-light{animation-delay:0s;}
+.hero h1{animation-delay:.08s;}
+.hero .hero-sub{animation-delay:.16s;}
+.hero .sun-arc{animation-delay:.26s;}
+.hero .svg-caption{animation-delay:.36s;}
+@keyframes rise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+@media (prefers-reduced-motion:reduce){.hero>*{animation:none;}}
+
+/* ---------- agenda / day strip ---------- */
+.agenda{padding:2.2rem 1.25rem 1rem;max-width:960px;margin:0 auto;}
+.day-strip{display:grid;grid-template-columns:repeat(8,1fr);gap:.5rem;}
+@media (max-width:820px){.day-strip{grid-template-columns:repeat(4,1fr);}}
+.day-cell{background:#fff;border:1px solid rgba(22,32,28,.12);border-radius:12px;padding:.7rem .4rem;text-align:center;}
+.day-cell.is-tendance{background:transparent;border-style:dashed;}
+.day-cell.is-eclipse{border-color:var(--eclipse-or);border-width:1.4px;background:color-mix(in srgb, var(--eclipse-or) 12%, #fff);}
+.day-cell.is-warn{border-color:var(--chataigne);}
+.day-dow{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.06em;opacity:.55;}
+.day-date{font-family:'Fraunces',serif;font-weight:600;font-size:1.25rem;margin:.15rem 0 .3rem;}
+.day-temp{font-family:'IBM Plex Mono',monospace;font-size:.7rem;}
+.day-rain{font-family:'IBM Plex Mono',monospace;font-size:.64rem;opacity:.6;margin-top:.1rem;}
+.day-cell.is-warn .day-rain{color:var(--chataigne);opacity:1;font-weight:600;}
+.day-eclipse-glyph{margin:.1rem auto 0;}
+.day-tendance-lbl{font-family:'IBM Plex Mono',monospace;font-size:.6rem;opacity:.55;line-height:1.3;margin-top:.2rem;}
+.day-event{font-family:'IBM Plex Mono',monospace;font-size:.56rem;line-height:1.3;margin-top:.4rem;padding-top:.4rem;border-top:1px solid rgba(22,32,28,.1);opacity:.75;}
+.day-cell.is-eclipse .day-event{color:var(--nuit);font-weight:600;opacity:1;}
+.agenda-note{font-size:.82rem;opacity:.65;margin-top:1.1rem;line-height:1.55;max-width:640px;}
+
+/* ---------- filter chips ---------- */
+.chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:.5rem;
+  padding:1rem 1.25rem;
+  background:var(--calcaire);
+  position:sticky;
+  top:0;
+  z-index:600;
+  border-bottom:1px solid rgba(22,32,28,.14);
+}
+.chip{
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.68rem;
+  letter-spacing:.03em;
+  text-transform:uppercase;
+  padding:.4rem .7rem;
+  border-radius:999px;
+  border:1px solid rgba(22,32,28,.28);
+  background:transparent;
+  color:var(--nuit);
+  cursor:pointer;
+  opacity:.42;
+  transition:opacity .15s,background .15s,border-color .15s;
+}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block;flex:none;}
+.chip.is-active{opacity:1;background:color-mix(in srgb, var(--c) 15%, transparent);border-color:var(--c);}
+
+/* ---------- map ---------- */
+#map{height:60vh;min-height:420px;width:100%;background:var(--grotte);}
+@media (max-width:720px){#map{height:46vh;min-height:320px;}}
+.leaflet-container{background:var(--grotte);font-family:'IBM Plex Sans',sans-serif;}
+.leaflet-tile-pane{filter:sepia(18%) saturate(70%) brightness(.94) contrast(1.05) hue-rotate(-4deg);}
+.leaflet-popup-content-wrapper{background:var(--calcaire);color:var(--nuit);border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.4);overflow:hidden;}
+.leaflet-popup-tip{background:var(--calcaire);}
+.leaflet-popup-content{margin:.85rem .95rem;width:250px !important;}
+.popup h3{font-family:'Fraunces',serif;font-weight:600;font-size:1.12rem;margin:.1rem 0 .4rem;}
+.popup p{font-size:.83rem;margin:0 0 .55rem;line-height:1.45;}
+.pop-meta{display:flex;flex-wrap:wrap;gap:.4rem .6rem;font-family:'IBM Plex Mono',monospace;font-size:.66rem;opacity:.72;margin-bottom:.55rem;}
+.pop-links{display:flex;gap:.85rem;flex-wrap:wrap;font-size:.76rem;font-weight:600;}
+.pop-links a{text-decoration:underline;}
+
+/* ---------- photo tiles (shared: card + popup) ---------- */
+.tag-pill{
+  display:inline-block;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.6rem;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:#fff;
+  padding:.16rem .55rem;
+  border-radius:999px;
+}
+.tag-pill[data-cat="eclipse"]{color:var(--nuit);}
+.card-photo,.popup-photo{
+  position:relative;
+  aspect-ratio:16/10;
+  overflow:hidden;
+  background:var(--grotte);
+}
+.card-photo{border-radius:10px;margin:-1.1rem -1.2rem .9rem;}
+.popup-photo{border-radius:10px 10px 0 0;margin:-.85rem -.95rem .65rem;aspect-ratio:16/9;}
+.card-photo img,.popup-photo img{width:100%;height:100%;object-fit:cover;display:block;}
+.card-photo .tag-pill,.popup-photo .tag-pill{position:absolute;top:.55rem;left:.55rem;box-shadow:0 2px 7px rgba(0,0,0,.4);}
+
+/* ---------- custom markers ---------- */
+.custom-marker{background:transparent;border:none;}
+.marker-badge{
+  background:var(--mcolor);
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border:2px solid var(--calcaire);
+  box-shadow:0 2px 7px rgba(0,0,0,.4);
+  position:relative;
+}
+.pulse-ring{
+  position:absolute;
+  inset:-9px;
+  border-radius:50%;
+  border:2px solid var(--eclipse-or);
+  animation:pulse 2.6s ease-out infinite;
+}
+@keyframes pulse{0%{transform:scale(.55);opacity:.9;}100%{transform:scale(1.7);opacity:0;}}
+@media (prefers-reduced-motion:reduce){.pulse-ring{animation:none;display:none;}}
+
+/* ---------- field notes / cards ---------- */
+.notes{padding:2.6rem 1.25rem 3rem;max-width:1080px;margin:0 auto;}
+.eyebrow{font-family:'Fraunces',serif;font-style:italic;font-weight:500;font-size:.88rem;letter-spacing:.05em;opacity:.6;margin:0 0 1.15rem;}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:1.1rem;}
+.card{
+  background:#fff;
+  border:1px solid rgba(22,32,28,.1);
+  border-radius:14px;
+  padding:1.1rem 1.2rem 1rem;
+  cursor:pointer;
+  transition:transform .15s,box-shadow .15s;
+}
+.card:hover,.card:focus-visible{transform:translateY(-3px);box-shadow:0 12px 26px rgba(22,32,28,.16);}
+.card h3{font-family:'Fraunces',serif;font-weight:600;font-size:1.22rem;margin:0 0 .4rem;}
+.card p{font-size:.87rem;margin:0 0 .65rem;opacity:.85;}
+.card-meta{display:flex;flex-wrap:wrap;gap:.3rem .6rem;font-family:'IBM Plex Mono',monospace;font-size:.68rem;opacity:.6;margin-bottom:.35rem;}
+.card-hours{font-family:'IBM Plex Mono',monospace;font-size:.68rem;opacity:.5;margin-bottom:.75rem;}
+.card-links{display:flex;gap:1.1rem;flex-wrap:wrap;}
+.card-link{font-size:.8rem;font-weight:600;text-decoration:underline;}
+
+footer{text-align:center;font-family:'IBM Plex Mono',monospace;font-size:.68rem;opacity:.55;padding:1.6rem 1rem 2.3rem;}
+footer a{text-decoration:underline;}
+
+/* ---------- print / offline fallback ---------- */
+@media print{
+  .chips,#map,.sun-arc{display:none !important;}
+  header.hero{background:none;color:var(--nuit);padding:.5rem 0 1rem;text-align:left;}
+  header.hero *{animation:none !important;opacity:1 !important;transform:none !important;}
+  .card-photo{display:none;}
+  .card{border:1px solid #999;box-shadow:none;break-inside:avoid;margin-bottom:.5rem;}
+  .card-grid{grid-template-columns:1fr 1fr;gap:.6rem;}
+  .day-strip{grid-template-columns:repeat(4,1fr);gap:.4rem;}
+  .day-cell{border-color:#999 !important;background:none !important;}
+  body{background:#fff;}
+  footer{opacity:1;}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <p class="eyebrow-light">Carnet de terrain · Ardèche méridionale</p>
+  <h1>Autour des Assions</h1>
+  <p class="hero-sub">37 adresses vérifiées — du croissant du matin à l'éclipse du soir.</p>
+
+  <svg class="sun-arc" viewBox="0 0 400 170" role="img" aria-labelledby="sunArcTitle" preserveAspectRatio="xMidYMid meet">
+    <title id="sunArcTitle">Le Soleil le 12 août 2026 au-dessus de l'horizon ouest, avec 95% du disque masqué par la Lune au maximum</title>
+    <path d="M40,42 Q220,28 340,118" fill="none" stroke="#D7A855" stroke-width="1" stroke-dasharray="2 6" opacity="0.55"/>
+    <line x1="10" y1="130" x2="390" y2="130" stroke="#EDE7D8" stroke-width="1.4" opacity="0.7"/>
+    <text x="14" y="150" class="lbl">HORIZON OUEST</text>
+    <line x1="340" y1="130" x2="340" y2="118" stroke="#EDE7D8" stroke-width="1"/>
+    <text x="349" y="127" class="lbl-sm">4°</text>
+    <circle cx="340" cy="112" r="16" fill="#EDE7D8"/>
+    <circle cx="346" cy="106" r="16" fill="#16201C"/>
+    <circle cx="340" cy="112" r="16" fill="none" stroke="#D7A855" stroke-width="0.6" opacity="0.6"/>
+  </svg>
+  <p class="svg-caption">12 AOÛT 2026 — MAX. 20H23 — 95% DU DISQUE — SOLEIL À 4° D'HORIZON</p>
+</header>
+
+<section class="agenda">
+  <p class="eyebrow">Pendant le séjour — 9 → 16 août</p>
+  <div class="day-strip" id="dayStrip"></div>
+  <p class="agenda-note">Météo croisée entre un outil de prévision (fiable à ~J+7) et l'indice Météo Voyage (tendance département) : semaine globalement favorable, un pic de pluie isolé repéré à l'arrivée. Les jours du 12 au 16 sont des tendances, pas des prévisions fermes.</p>
+</section>
+
+<nav class="chips" id="chips" aria-label="Filtrer par catégorie"></nav>
+
+<div id="map"></div>
+
+<section class="notes">
+  <p class="eyebrow">Repères</p>
+  <div class="card-grid" id="cardGrid"></div>
+</section>
+
+<footer>
+  Fond de carte © contributeurs OpenStreetMap · Photos, notes et avis via Google Maps, relevés août 2026 · Imprimable (⌘/Ctrl+P) pour une version papier sans réseau
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+const CATS = {
+  home:         { label: "Départ",      color: "#2B2620" },
+  table:        { label: "Table",       color: "#A6532E" },
+  bar:          { label: "Bar",         color: "#7A3B42" },
+  apied:        { label: "À pied",      color: "#7A5C6E" },
+  exterieur:    { label: "Extérieur",   color: "#3E8C82" },
+  sensations:   { label: "Sensations",  color: "#3D5A80" },
+  interieur:    { label: "Pluie",       color: "#5C6B74" },
+  village:      { label: "Village",     color: "#6B7A45" },
+  alimentation: { label: "Marché",      color: "#8A6D3F" },
+  eclipse:      { label: "Éclipse",     color: "#D7A855" }
+};
+
+const DAYS = [
+  { dow: "DIM", date: "9",  high: 32, low: 21, rain: 75, warn: true },
+  { dow: "LUN", date: "10", high: 32, low: 20, rain: 15 },
+  { dow: "MAR", date: "11", high: 35, low: 20, rain: 0,  event: "Marché nocturne · Les Vans" },
+  { dow: "MER", date: "12", tendance: true, eclipse: true, event: "Éclipse 20h23 · Perséides" },
+  { dow: "JEU", date: "13", tendance: true, event: "Chercheur d'or · Les Vans" },
+  { dow: "VEN", date: "14", tendance: true, event: "Fête votive · Chambonas" },
+  { dow: "SAM", date: "15", tendance: true, event: "Marché hebdo · Les Vans" },
+  { dow: "DIM", date: "16", tendance: true }
+];
+
+const SPOTS = [
+  {
+    id: "home", cat: "home", name: "Les Assions",
+    lat: 44.4222, lng: 4.1744,
+    note: "Point de départ du carnet. Tout le reste est entre 0 et 60 minutes de route.",
+    address: "07140 Les Assions",
+    mapsUrl: "https://www.google.com/maps?q=44.4222,4.1744",
+    drive: "—"
+  },
+
+  {
+    id: "recre", cat: "table", name: "La Récré",
+    lat: 44.4039449, lng: 4.1334589,
+    note: "Une dizaine de petites assiettes à partager, réinventées au fil du marché, des vins nature bien choisis — et une note qui dépasse même celle de l'étoilé du village.",
+    rating: 4.8, ratingCount: 351, price: 3,
+    address: "49 Rte de Paiolive, 07140 Les Vans",
+    phone: "+33 6 83 61 21 21",
+    site: "https://www.larecrelesvans.com/",
+    mapsUrl: "https://maps.google.com/?cid=3537257680372640282",
+    drive: "~10 min",
+    hours: "Fermée lundi",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjArPDdstAenVGkFWzUb51pHMmAWzHGRNw79Kw_NXoJswcJ7xLnwivZVA0_CbN3HOOV7-ViutjaAJ82FoulWy8xoaSSBl_Sij5Z_cxms2Gdzs_UZmOiWxt8Vx5bCp_1CdFpqSkjhpiT5F_EKkg=s4800-w800-h600"
+  },
+  {
+    id: "likoke", cat: "table", name: "Likoké",
+    lat: 44.4040772, lng: 4.1331837,
+    note: "L'unique étoilé Michelin des Vans, cuisine qui marie racines colombiennes et produits ardéchois dans une salle minuscule — réserve loin à l'avance.",
+    rating: 4.7, ratingCount: 392, price: 4,
+    address: "33 Rte de Paiolive, 07140 Les Vans",
+    phone: "+33 4 75 88 09 74",
+    site: "https://likoke.fr/",
+    mapsUrl: "https://maps.google.com/?cid=4083614670307933906",
+    drive: "~10 min",
+    hours: "Fermé dimanche-lundi",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjDmxAwbOY1n-SrH7Ex_gPWfRw7klz07yp7bYG_AQSfho1QrWo7VbaM8CDToU-GPPQEuZW91V7m03I0w4IckRJhXhz-a7SOkoyuXyAk2dYy2zOBXAlhPrqBBBXDPETxPBajQNvbs1Y4HiWY-tskLyrVntQ=s4800-w800-h600"
+  },
+  {
+    id: "midi", cat: "table", name: "Café du Midi",
+    lat: 44.4059402, lng: 4.1312129,
+    note: "Une terrasse sur la place, des produits maison sans esbroufe — le genre d'adresse où l'on s'attarde plus longtemps que prévu.",
+    rating: 4.2, ratingCount: 166, price: 2,
+    address: "1 Pl. Henri Thibon, 07140 Les Vans",
+    phone: "+33 4 75 37 37 60",
+    mapsUrl: "https://maps.google.com/?cid=12466725549246007290",
+    drive: "~10 min",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjBm8xLRXxUI8tTB1Z_PMsdrBFdI0DsJ_9fe-1ZsAs_Dboifc-Eq3FMTXmX7Kv7j4pO0sVy8i-QV_GW2TUGAn-g1fNVlLAP7M3c9eI9z3MKe5DPc_kN4KgGMyXfjujxiNMaDuDWLxdi9hmmu=s4800-w800-h600"
+  },
+  {
+    id: "meltingpot", cat: "table", name: "Le Melting Pot",
+    lat: 44.4055783, lng: 4.1319641,
+    note: "Burgers, tartares, planches à partager et cocktails dans une ruelle animée — musique, terrasse pleine, ambiance de fin de journée réussie.",
+    rating: 4.6, ratingCount: 970, price: 2,
+    address: "2 Rue de la Tour, 07140 Les Vans",
+    phone: "+33 4 75 94 38 75",
+    site: "http://lemeltingpot-lesvans.fr/",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Le+Melting+Pot+Les+Vans",
+    drive: "~10 min",
+    hours: "Ouvert tous les jours",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjAdRs4IH1OdGoMKR4DGy9QmPk1jOQ1TUQLe-EmMrGYiPTtfT52OHfGZDgTCQyAvDSIWJDZX2IRWMw_rSXN-ou88TIeanFLDGxrW9Mr46ua7LChFgSdxonSfV0y_6jHw8JmblCzHMusAn3QBe00zy8N4VQ=s4800-w800-h600"
+  },
+  {
+    id: "olivier", cat: "table", name: "L'Olivier de Paiolive",
+    lat: 44.3964639, lng: 4.1692456,
+    note: "La note la plus solide de tout le secteur, restos confondus. Cuisine française et méditerranéenne sur une terrasse à l'entrée du Bois de Païolive.",
+    rating: 4.8, ratingCount: 1341, price: 3,
+    address: "5115 Route de Paiolive, 07140 Les Vans",
+    phone: "+33 4 75 37 33 33",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Restaurant+L%27Olivier+de+Paiolive+Les+Vans",
+    drive: "~10 min",
+    hours: "Fermé lundi-mardi",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjB8rykrKXgzb69VUeIzKeIspq15f86Z51-7STbNHMhM6NNW7MJPppjYHi6dbfweF3Ke11lGUhbUM5uM6nmEblSwnkhlpl9Owqwxnqt3SQeGhD3YG-oJt-mh0UYBEBwBDJEAdaKPD3vSipw9Y24=s4800-w735-h413"
+  },
+  {
+    id: "chambonas", cat: "table", name: "Auberge du Pont de Chambonas",
+    lat: 44.414421, lng: 4.126675,
+    note: "Le couple qui tient cette auberge depuis dix ans cuisine simple et généreux, jardin ombragé en face pour digérer. La plus proche des Assions.",
+    rating: 4.7, ratingCount: 288, price: 2,
+    address: "9 allée du Château, 07140 Chambonas",
+    phone: "+33 4 75 37 42 26",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Auberge+du+Pont+de+Chambonas",
+    drive: "~7 min",
+    hours: "Fermée lundi-mardi",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjBRjYynfD9Hppe05VKtVlKCcRoGCxn0USKvvWiPP5lHGsMR5p1yqK5QCrMhWe21vmRleVrinD9my8-wdaPu7F2b0_4h4bnLlqOxMV8ayYspT0JS-L1xYVv19qPlpk3UJoE8eFqxI5W900N3sQ=s4800-w800-h600"
+  },
+  {
+    id: "chezalex", cat: "table", name: "Pizzeria Chez Alex",
+    lat: 44.4041378, lng: 4.1329857,
+    note: "Pâte à 48h de fermentation, beaucoup de versions végé et vegan qui n'ont rien à envier aux autres. Très demandée le soir — commande à l'avance.",
+    rating: 4.7, ratingCount: 217, price: 2,
+    address: "9 Rte de Paiolive, 07140 Les Vans",
+    phone: "+33 6 38 34 59 49",
+    site: "https://www.pizzerialesvans.fr/",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Pizzeria+Chez+Alex+Les+Vans",
+    drive: "~10 min",
+    hours: "Tous les jours, dès 17h30",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjAfSrl0C_NxafWA0Nfetv5iuoGgf-tKSmk7mKMvVlA_fNbEEvpTbFuqpCq3UnYJds59SjyTuBsya64JCXhmUSPVLd2hQF9_fxmiCUk_YbEF6UUTsqFDFhNwXVlFprcMa4min8yjhoDtIgz4OKk=s4800-w800-h600"
+  },
+  {
+    id: "c4", cat: "table", name: "Domaine le C4",
+    lat: 44.3986174, lng: 4.1999219,
+    note: "Pizzas cuites au feu de bois, format XXL à partager, sur une terrasse perchée au-dessus de la rivière — l'heure où la lumière rase les gorges est le bon moment.",
+    rating: 4.3, ratingCount: 1184,
+    address: "48 ch. des Cayres, 07460 Berrias-et-Casteljau",
+    phone: "+33 4 75 39 35 33",
+    site: "https://www.domainelec4.com/",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Domaine+le+C4+Berrias-et-Casteljau",
+    drive: "~12 min",
+    hours: "Tous les jours (avril-septembre)",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjAg7xGf6CtKdeW4X3e9NsHml2NqlU722xSW9F4kzzTAE82ckXKtvcgkWjjTIJWaOAmSmpNFz3N_RvWG3qn_xXNfWiOj2eIwqlRVWkH_f18uxxE0zxS9REKKmFWIF5-govsc967WyKXgMkIShYljfMmI=s4800-w800-h600"
+  },
+
+  {
+    id: "bourse", cat: "bar", name: "Café de la Bourse",
+    lat: 44.4058295, lng: 4.1311987,
+    note: "Terrasse, véranda, cheminée pour les soirées fraîches : le spot où tout le monde des Vans finit par passer, du café du matin à la bière du soir.",
+    rating: 4.3, ratingCount: 239,
+    address: "8 Pl. Léopold Ollier, 07140 Les Vans",
+    phone: "+33 4 75 89 00 30",
+    mapsUrl: "https://maps.google.com/?cid=12052340635943017336",
+    drive: "~10 min",
+    hours: "Dès 6h30, jusqu'à 23h30 en semaine",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjBiGOkmDWSqEPk857n0Prulgy69UJA_oOdJQyJwiZy_wOfuELO8GJaQzTYO8BOAQsWbuBsoG4L3ajtcpvEoz_coi2OQDk8NMLdMO9HRl0ub6Mv3Vp6Jwz-lFgD0UXUb28LAygxzHkDAEEIZ=s4800-w800-h600"
+  },
+  {
+    id: "guinguette", cat: "bar", name: "La Guinguette du Vieux Moulin",
+    lat: 44.404712, lng: 4.216728,
+    note: "Une vraie guinguette les pieds dans le Chassezac : tapas, planches, diabolo grenadine et terrasse qui se remplit vite après 20h.",
+    rating: 4.5, ratingCount: 257,
+    address: "417 Chem. du Chassezac, 07460 Berrias-et-Casteljau",
+    phone: "+33 7 82 79 46 20",
+    site: "https://www.facebook.com/laguinguetteduvieuxmoulin07",
+    mapsUrl: "https://maps.google.com/?cid=9461213267649587643",
+    drive: "~15 min",
+    hours: "Midi-22h tous les jours",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjB777RuxUBeF2XLUdMLZaYg8WA79P6sPPI7mjkpNe03ZVBzwKi70qBZbzXn7qp8FHsKrG5ze-cn7ZWYHd7kyyBWio1s9JDIJ0qmQIIKDHL25-qpil1CFWLHs4EDYKTtoqFsRZpLfIi-rglUTg=s4800-w800-h600"
+  },
+
+  {
+    id: "apollonie", cat: "apied", name: "Chapelle Sainte-Apollonie",
+    lat: 44.4240139, lng: 4.1697421,
+    note: "Une montée raide mais courte jusqu'au sommet du Puech, pour une chapelle isolée qui abrite une relique de Sainte-Apollonie — ex-voto de 1817. La vue tourne à 360° sur toute la vallée. Splendide au lever du soleil, plan B éclipse sans bouger la voiture. Pour les jambes motivées : une boucle complète de 11 km (D+310m, ~3h) continue jusqu'au Pont de la Boutonnette et l'église de Payzac, avant de revenir au village.",
+    rating: 4.7, ratingCount: 21,
+    address: "Départ du village, 07140 Les Assions",
+    mapsUrl: "https://maps.google.com/?cid=11842773526420210355",
+    drive: "à pied",
+    duration: "~1h aller-retour (boucle longue : ~3h)",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjChzcM-WGic2LIuBeNneCjIKC2l4Z4NlYlsYl-D4TIph3mbZ4oiYxxee0T4RhBY2phmnO4oDpdhwvyirzx-SKqs-sPshKs6QzYipIYDsARlkVUbeSjx4y4sBLqYjlA7qlUyVkaRlAkRdgTb4w=s4800-w800-h600"
+  },
+
+  {
+    id: "paiolive", cat: "exterieur", name: "Bois de Païolive",
+    lat: 44.4006184, lng: 4.1854318,
+    note: "Un chaos de roches sculptées par le temps, sous une forêt de chênes qui garde la fraîcheur même en août. Sentier bleu facile ; le tracé jaune s'ouvre sur une vue superbe des gorges.",
+    rating: 4.7, ratingCount: 812,
+    site: "http://www.explo.fr/",
+    phone: "+33 4 75 39 37 27",
+    mapsUrl: "https://maps.google.com/?cid=15338102662974355893",
+    drive: "~10 min",
+    duration: "1h30-2h · gratuit",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjDuQ8gxqzpJF2A5wPrXj17wO2ZCdzsBw-BhLGFgw1U4yRYVIuoRCnoVgt6HZplpsRy7yds2DhIwhZ2M4Lae3yguhOZ4V0bY7ZeD1Ol9bdhbSXc_7xUk3R_Lod3mXM1tLXPvJNI5bkXZuJZF1g=s4800-w800-h600"
+  },
+  {
+    id: "padelle", cat: "exterieur", name: "La Padelle",
+    lat: 44.3962167, lng: 4.1968887,
+    note: "Une plage de galets encaissée entre des falaises où les plus téméraires sautent depuis 30 m. Vas-y avant 11h en été, ça se remplit vite.",
+    rating: 4.5, ratingCount: 329,
+    site: "https://explo.fr/",
+    mapsUrl: "https://maps.google.com/?cid=15473218105959764421",
+    drive: "~15 min",
+    duration: "gratuit",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjAnPTRxsYoSnEta8oVUmBrdnMvajq-TagKMqLhzzjAtE4upiPQPYgK0iwmzUP6HTQDwbpoaT8q-5LzkuiSJIHNj6LllvhZmXjJDeMipBt1xlpwmxo-ckEDjiRQ-6bL6V4C8qi0WoZ_TgloMNw=s4800-w800-h600"
+  },
+  {
+    id: "bambou", cat: "exterieur", name: "Bamboo Canoe Adventure",
+    lat: 44.4139037, lng: 4.1571558,
+    note: "Descendre le Chassezac entre les falaises, s'arrêter nager où l'envie prend, ressortir les mains vides et le sourire large. Meilleure note du secteur.",
+    rating: 4.9, ratingCount: 399,
+    address: "Route de Chassagnes, 07140 Les Vans",
+    phone: "+33 4 69 22 14 50",
+    site: "https://bamboucanoe.com/",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Bamboo+Canoe+Adventure+Les+Vans",
+    drive: "~8 min",
+    duration: "env. 20-30€/pers · 1h (3km) à 2h30 (10km)",
+    hours: "8h-19h, réserver en août",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjCl9TlCYmaee3E_cJ_vt3Jx-sebDkIJunxnh4G8gm-sCLg3qb2eNthSEjTln0tL45mo3oDUkWmGs9s4c6Xr0i5H_tJnxFVAwFzDiwMkhxShrSpRTkqkTbBX-KsRpjAJksiVg_FxLJXL9GvVcls=s4800-w800-h600"
+  },
+  {
+    id: "endieu", cat: "exterieur", name: "Cirque d'Endieu",
+    lat: 44.407564, lng: 4.190972,
+    note: "Une boucle qui serpente dans un chaos rocheux spectaculaire, avec des à-pics qui plongent sur le Chassezac. Départ conseillé au parking de l'Agachou.",
+    rating: 4.8, ratingCount: 11,
+    address: "07460 Berrias-et-Casteljau",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Cirque+d%27Endieu+Berrias-et-Casteljau",
+    drive: "~10 min",
+    duration: "~4h · gratuit",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjBsoAYtRbP_46tc3f-lBssc6dLWtUGtn0pRFoARy79w4iwyatfmhxAzjfQBL0hc5XBAjZV--hwOthKGsWv0EtfxvinPZzeUf4YWigDuPV3Jr5PawolTEHqeW357s-Dc_RbotCiWm4CYk3IRDg=s4800-w800-h600"
+  },
+  {
+    id: "albatros", cat: "exterieur", name: "Albatros Location",
+    lat: 44.406639, lng: 4.2124385,
+    note: "L'alternative canoë (départ en navette, retour libre jusqu'à 18h), et le seul du secteur à louer aussi des VTT pour explorer les crêtes.",
+    rating: 4.6, ratingCount: 64,
+    address: "Camping Les Blaches, 07460 Berrias-et-Casteljau",
+    phone: "+33 6 01 38 22 60",
+    site: "https://www.albatros-location.fr/",
+    mapsUrl: "https://www.google.com/maps/search/?api=1&query=Albatros+Location+Berrias-et-Casteljau",
+    drive: "~12-15 min",
+    duration: "env. 20-30€/pers canoë (+ VTT en sus)",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjBcnUhyXo-_rpd6lPhW4JSzNY7NlQHZOXjZ8dh_oSsWEaZ0mx8ETZm4Vk4vi5liOdqbIZofof8DUnDQmCgT4znruAHfT6uWy0Wpj_RddJW8hpO5P0fLendHhD-yx1wSch5ftC2pTYnTA9HLcUCFqwsAsg=s4800-w800-h600"
+  },
+
+  {
+    id: "grimpeo", cat: "sensations", name: "Grimpéo",
+    lat: 44.4056073, lng: 4.1283293,
+    note: "Sauter, glisser sur la roche polie, remonter une paroi encordé au-dessus du vide — canyoning et via ferrata dans la même structure. Le plus gros volume d'avis de tout le secteur.",
+    rating: 5.0, ratingCount: 379,
+    address: "32 Av. Charles de Gaulle, 07140 Les Vans",
+    phone: "+33 6 87 70 66 14",
+    site: "https://www.grimpeo.fr/",
+    mapsUrl: "https://maps.google.com/?cid=5778798596736338502",
+    drive: "~10 min",
+    duration: "env. 45-70€/pers · demi-journée",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjA6xCwvKNKKXmoIcnGBmnF9N960nR3k-abxgLfdb4LNCYfFSj-sp8_aRpZJQuj7cfWb5c_ArfZdQlIqFDNbHld-zP8fjbbKZG4rvQXh-wfRhZKj5W_n_qm2sRtRnn00iPHhpOBhjBcZRqGh0nuBeOjq5A=s4800-w800-h600"
+  },
+  {
+    id: "canyonaventure", cat: "sensations", name: "Ardèche Canyon Aventure",
+    lat: 44.4048461, lng: 4.1316635,
+    note: "Canyoning pur sur le Chassezac — toboggans naturels, sauts, eau turquoise entre les blocs. Les guides reviennent nommément dans presque chaque avis pour leur énergie.",
+    rating: 5.0, ratingCount: 129,
+    address: "5 Rue du Temple, 07140 Les Vans",
+    phone: "+33 7 55 72 73 59",
+    site: "https://www.ardechecanyonaventure.com/",
+    mapsUrl: "https://maps.google.com/?cid=17797746721305849003",
+    drive: "~10 min",
+    duration: "env. 50-70€/pers · demi-journée",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjA6mqIQQ17ahe8dTfC50N7joOuvnLuZQis5rAuwZsBjIWASmf1Q_YQGfT94DV-_1kjpfWIVmdC1b7Am8QJOcp65qPylNCAk43ZhAcrPBKprtCxcijxWxMFUqyTg345OUVWAFTcpc9fd-bL8tCvWkkoI=s4800-w800-h600"
+  },
+  {
+    id: "cevenaventure", cat: "sensations", name: "Ceven'Aventure",
+    lat: 44.412883, lng: 4.178143,
+    note: "Canyon, via corda, spéléo, escalade — quasiment à la porte des Assions. Pratique pour enchaîner sans changer de prestataire si le groupe veut varier les plaisirs.",
+    rating: 4.7, ratingCount: 81,
+    address: "596 Chem. de Cornillon, 07140 Les Assions",
+    phone: "+33 4 75 94 98 68",
+    site: "http://www.ceven-aventure.com/",
+    mapsUrl: "https://maps.google.com/?cid=17276803411166983365",
+    drive: "~5 min",
+    duration: "env. 35-60€/pers · 2-4h",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjCxVNAVUyLEz1JKQ0alNsDN5IQBE7Mak5TsLgCCQWLFnrLsjQ_KrKGMMJq07-AE3ZFtJ0MeiqR6uIfWoiVKSGTl9At0qi5BXp0NVrsBmCZ8n1RsH7RL3DvhL7YYzF7pet3P0CDzYdMLwNBBDGg=s4800-w800-h600"
+  },
+  {
+    id: "accroparc", cat: "sensations", name: "Accro-Parc Mas de l'Ayre",
+    lat: 44.4298925, lng: 3.9887027,
+    note: "Une forêt à 1000 m d'altitude, une dizaine de parcours et de vraies tyroliennes géantes qui survolent les arbres — pensé pour que les adultes s'amusent autant que les enfants.",
+    rating: 4.8, ratingCount: 258,
+    address: "Col du Mas de l'Ayre, 30450 Malons-et-Elze",
+    phone: "+33 6 68 27 13 12",
+    site: "http://www.accro-parc.com/",
+    mapsUrl: "https://maps.google.com/?cid=5267233808843457110",
+    drive: "~15 min",
+    duration: "15€ (2-6 ans) à 23€ (dès 8 ans) · ~3h",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjBVIcsT6J2rTW0Gh8uQVjpBrc9twK8xv3_xK6ypMvPnSzhGv_ihzHVSJPs6p9h5SWVEWIJsA9LXW3gt7bpfinRQZnue2W8P7ey-HdDYuEnMgdy89ONxh9RKTVn6K86V9saeL8mW5xzQVY4h3Phwl4KC=s4800-w800-h600"
+  },
+  {
+    id: "facesud", cat: "sensations", name: "Face Sud",
+    lat: 44.4130477, lng: 4.3697974,
+    note: "Le mastodonte de la région, record d'avis toutes activités confondues. Sa via ferrata au pont du diable franchit une gorge par une tyrolienne de 90 m.",
+    rating: 4.9, ratingCount: 1198,
+    address: "89 All. des Cades, 07150 Vallon-Pont-d'Arc",
+    phone: "+33 4 75 87 27 23",
+    site: "https://www.face-sud.com/",
+    mapsUrl: "https://maps.google.com/?cid=15262087794387380716",
+    drive: "~35-40 min",
+    duration: "env. 50-70€/pers · demi-journée",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjDe3X1J0f47znRwcf6qsQVaWd4EED-qtWfao6NpeLFK6xwN_meyKK102I0pwEYV7RoK-Xh4Lr60Oepmb6mxxpbbYcvkBCwdHxxd4nJhVL-Udfhz0KBLDk5GWaFSGTtXGGWjHlK1gteh2GO0LorET8_OyQ=s4800-w800-h600"
+  },
+
+  {
+    id: "castanea", cat: "interieur", name: "Castanea",
+    lat: 44.4795778, lng: 4.2392993,
+    note: "Un petit musée niché dans l'église de Joyeuse, consacré au fruit qui a nourri toute la région pendant des siècles.",
+    rating: 4.2, ratingCount: 482,
+    address: "2 parvis église Saint Pierre, 07260 Joyeuse",
+    phone: "+33 4 75 39 90 66",
+    site: "http://www.castanea-ardeche.com/",
+    mapsUrl: "https://maps.google.com/?cid=17881349254573997799",
+    drive: "~15-20 min",
+    duration: "1h-1h30",
+    hours: "10h-18h (14h-18h le week-end)",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjAYftEzaYFBTb_twM0qomBE5-K7Wf-zgRyMA6KzRRmmGnmFur8Y81O9QniG6EgyO7KgYJWf7ON_uWFje708-gCr4XrNy8dwX86M13_nXqv-50l0V5UJVjWP9VITRs77ryB3FuCaY6I6CXsYdk4=s4800-w800-h600"
+  },
+  {
+    id: "cocaliere", cat: "interieur", name: "Grotte de la Cocalière",
+    lat: 44.310046, lng: 4.167802,
+    note: "Des salles immenses hérissées de concrétions, à 15°C toute l'année — la vraie option pluie du secteur. Prévoir une petite laine.",
+    rating: 4.6, ratingCount: 6460,
+    address: "555 Grotte de la Cocalière, 30500 Courry",
+    phone: "+33 4 66 24 34 74",
+    site: "http://www.grotte-cocaliere.com/",
+    mapsUrl: "https://maps.google.com/?cid=9384113348992066086",
+    drive: "~25-30 min",
+    duration: "~1h visite guidée",
+    hours: "10h-17h45, tous les jours",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjD9j3LBHu0x4bpTB_wfFMZiZso6iMFimn_igoEKk4DqJqOozD57vClhVGYKaEYScUgHd3YtVOkpcWR45jeQnW4YYND9UzEK1dOo-Wv3map0wo0AoxI6RiAAOyyUgb7jcXKXTaPhT7XoulW8290=s4800-w800-h600"
+  },
+
+  {
+    id: "labeaume", cat: "village", name: "Labeaume",
+    lat: 44.4484, lng: 4.3071,
+    note: "Des jardins suspendus, des ruelles de galets, une petite plage tranquille au pied du village — l'un des plus beaux d'Ardèche.",
+    address: "07120 Labeaume",
+    mapsUrl: "https://maps.google.com/?cid=290830376680263376",
+    drive: "~30-35 min",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjCMIVnv6VRPlT105bdNsJWGFNCN8OI_YRMPlRXRXdwwHU-yXOnKCKVVNPdzDXTavSIA5ksFDqLzbquG0qUTcmWBJXpq5mxSRXb9PMivdWMyHOOwLm8RaG-h9-87tce5Y6QMT1skNbxzsELh6RE=s4800-w800-h600"
+  },
+  {
+    id: "naves", cat: "village", name: "Naves",
+    lat: 44.399772, lng: 4.114534,
+    note: "Le plus proche et le plus discret de la sélection : ruelles de pierre entièrement piétonnes, silence, label Village de Caractère. Presque personne ne s'y arrête.",
+    address: "07140 Les Vans (hameau)",
+    mapsUrl: "https://maps.google.com/?cid=2740788578241894401",
+    drive: "~10-12 min",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjDmu5Kuoez8VwXBPePdgXQer73SKIxwnbDf1cDzS07bY444felK4r8qEJ9Ty0hK2FcI2N7bPSYM3E9lFJsK6gM4dKdOud9F_PAM_wRQs_ET40kCvKvh5UlNdqXtKKc1W8NS_9rhctLkZpXLnBY=s4800-w800-h600"
+  },
+  {
+    id: "balazuc", cat: "village", name: "Balazuc",
+    lat: 44.509106, lng: 4.372707,
+    note: "Un village entier accroché à une falaise au-dessus de l'Ardèche : ruelles voûtées, château médiéval, plage surveillée en été. Plus connu, donc plus fréquenté — mais mérité.",
+    address: "07120 Balazuc",
+    mapsUrl: "https://maps.google.com/?cid=290830376680264800",
+    drive: "~35-40 min",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjBxk9HiqU5h6RGQTICzL-M3ZaGekfbG2AOIeEuS9KikOHycn3MorEJxFRJf-t16CTdiTxyGLrnNk1Ve_6DiZYW4Yb_Bk4f3RWKCZ3dQIjtav2BD1mFZrKsJwJqNXdMGdVXqnBUvutF8kfDUpg=s4800-w800-h600"
+  },
+  {
+    id: "vogue", cat: "village", name: "Vogüé",
+    lat: 44.550269, lng: 4.416018,
+    note: "Un village amphithéâtre adossé à la roche, des jardins suspendus au sommet du château, une église romane du XIIe siècle.",
+    rating: 4.2, ratingCount: 5311,
+    address: "07200 Vogüé",
+    phone: "+33 4 75 37 01 95",
+    site: "https://www.chateaudevogue.net/",
+    mapsUrl: "https://maps.google.com/?cid=18442448094701484498",
+    drive: "~40-45 min",
+    hours: "Château 10h-19h tous les jours",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjAt0fchDadrdSr3XfmskJb2mU3qiefPAR35T1eogm7dPer8Hr9Og47AkvBu2zkk_uMcS_W9T8OUZSY8h3Ol9HUdbjiajiM5gRIKuKiKghZ3d4N_1_JZJ9W1OwpqZ6e245LXmdyxeBP0eODNsfg=s4800-w800-h600"
+  },
+  {
+    id: "saintmontan", cat: "village", name: "Saint-Montan",
+    lat: 44.4415543, lng: 4.6222204,
+    note: "Un bourg médiéval qui était presque entièrement en ruines à la fin des années 1960 — reconstruit pierre par pierre depuis 50 ans par des dizaines de milliers de bénévoles. Élu Plus Beau Village d'Ardèche en 2022. Animations médiévales au château en semaine, 14h30-20h, jusqu'au 14 août.",
+    rating: 4.5, ratingCount: 1882,
+    address: "07220 Saint-Montan",
+    phone: "+33 6 07 63 27 50",
+    site: "https://chateausaintmontan.com/",
+    mapsUrl: "https://maps.google.com/?cid=2928997333419505289",
+    drive: "~55-60 min",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjA_3V7yxrQofoAI_zg8V0R5HenHbTpm4-f8PxRuqPWbBA7bOpRX63refskp5aRTlBHxFkMYsfcbGmBHgOCY-DBDjKqIlO7g3Xit0kX_s56HwBDy-iuHYmtVLGCSxDjYG9qR1s1fbQEJ9i6ygvVqah87sQ=s4800-w800-h600"
+  },
+
+  {
+    id: "gourmandises", cat: "alimentation", name: "Le Marché des Gourmandises",
+    lat: 44.4049914, lng: 4.1320801,
+    note: "Élu meilleur croissant d'Ardèche en 2019. Ouvre à 6h — la boulangerie qui récompense les lève-tôt.",
+    rating: 4.7, ratingCount: 74,
+    address: "14 Rue du Marché, 07140 Les Vans",
+    phone: "+33 4 75 37 21 34",
+    mapsUrl: "https://maps.google.com/?cid=16896300136127128011",
+    drive: "~10 min",
+    hours: "Dès 6h (7h dim.)",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjD-ES0J6gN1SGJAShpOFPESCnfv5gU2EIkDvYmxLEmt0FikX8t0WJLfRi7KuPEND3uB9P14GwdNkewfU5ZSQri1UE4D0dYE_B3q7kMHoCGSyBHwdANiMppd6MCY49m1z4gvvA1vnsh-sNRfiw=s4800-w800-h600"
+  },
+  {
+    id: "miedailleurs", cat: "alimentation", name: "La Mie d'Ailleurs",
+    lat: 44.4047752, lng: 4.1314169,
+    note: "Artisanale, très citée pour ses croissants, à 200 m de sa rivale — inutile de choisir, testez les deux.",
+    rating: 4.6, ratingCount: 75,
+    address: "4 Rue du Temple, 07140 Les Vans",
+    phone: "+33 6 51 49 61 94",
+    mapsUrl: "https://maps.google.com/?cid=1102986289340365564",
+    drive: "~10 min",
+    hours: "Dès 6h30",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjCkOqscOgEw2yIfMfCBaBxq8uBS6_nQEm5ijYfqLc4cqeEOA14hZ1x_EtgqnxC4M0arxX2fSHUm24KElY5DOBUj2plNGoCj0MFr_w6c1CsFCARykwqGRi1gyCNdCJVvuzuIQp8qhVcVVwh1maI=s4800-w800-h600"
+  },
+  {
+    id: "rayols", cat: "alimentation", name: "Aux Fermes des Rayols",
+    lat: 44.4056794, lng: 4.1269553,
+    note: "Plusieurs producteurs locaux réunis sous un même toit : légumes du jour, pain, produits bio en direct — le réflexe circuit-court sans avoir à dénicher une ferme isolée.",
+    rating: 4.5, ratingCount: 113,
+    address: "4 Av. Charles de Gaulle, 07140 Les Vans",
+    phone: "+33 4 75 94 00 93",
+    site: "https://fr-fr.facebook.com/Aux-Fermes-des-Rayols-208495419188527/",
+    mapsUrl: "https://maps.google.com/?cid=5924648277743473737",
+    drive: "~10 min",
+    hours: "Fermé lundi et dimanche",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjD4TSpAzqAlRtK5IY5jKAdgcM0yOJfLsLKWjVEk0nN8PoQZGCd2j4XrK6DW3QFEiFWlzOgJm5ZP0KnPexreSnY3gH3Bo4KXtXCRC4OZfIsl4Sf36PWEisyw9gxWpeSQcOFsWtNsk2Fvyq6L=s4800-w800-h600"
+  },
+  {
+    id: "fromagerie", cat: "alimentation", name: "La Fromagerie Vanséenne",
+    lat: 44.4057918, lng: 4.1318005,
+    note: "Crémerie, épicerie fine, cave à vins. Alexis compose des plateaux de fromage sur place — de quoi transformer un apéro ordinaire.",
+    rating: 4.6, ratingCount: 68,
+    address: "10 Pl. Henri Thibon, 07140 Les Vans",
+    phone: "+33 4 75 38 79 14",
+    site: "http://lafromagerievanseenne.fr/",
+    mapsUrl: "https://maps.google.com/?cid=4660780705891080667",
+    drive: "~10 min",
+    hours: "Fermé lundi",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjDFUJAdf28pxNYlGdiJ7gYwW1K78oYFroN0VeiEmSD2PUv4tzXOLMHZDq6lWo_be3Mi2LY72MVbvZcedqHo0dlvsMT-EBYrF7grrpCWGUK0F8PKZQ3nB5mM1g88ceRp4_VAgS4rK39NLuJEYwc=s4800-w800-h600"
+  },
+  {
+    id: "broche", cat: "alimentation", name: "Boucher Charcutier Broche",
+    lat: 44.4049593, lng: 4.131602,
+    note: "Depuis 1926, la même famille façonne ici ce que les habitués appellent « les meilleures caillettes du monde ». Éleveurs régionaux — la halte obligée avant le BBQ.",
+    rating: 4.7, ratingCount: 78,
+    address: "4 Rue du Marché, 07140 Les Vans",
+    phone: "+33 4 75 37 23 06",
+    mapsUrl: "https://maps.google.com/?cid=16297536902198189660",
+    drive: "~10 min",
+    hours: "Fermé lundi et dimanche",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjDLBWTCTK_IdBAl7dgYEKrv0-RHHJ-BgeG5m5SALahz2SA-hXOxjeU2aJg_1EC8XLXIagwvBt8vhxYLrUi2gfcoWW3HtoA1ER0YV-8OSUFDqoHvGjCobRBUNfPE-3tKgnUbdnJvL38ioeM7lg=s4800-w800-h600"
+  },
+  {
+    id: "carrefour", cat: "alimentation", name: "Carrefour Market",
+    lat: 44.40712, lng: 4.1377,
+    note: "Le supermarché de proximité, pas un hypermarché. Bien fourni, avis mitigés sur l'accueil.",
+    rating: 3.8, ratingCount: 1483,
+    address: "53 Chem. de Champvert, 07140 Les Vans",
+    phone: "+33 4 75 87 87 00",
+    site: "https://www.carrefour.fr/magasin/market-les-vans",
+    mapsUrl: "https://maps.google.com/?cid=5174666229089962390",
+    drive: "~10 min",
+    hours: "7j/7 (dim. matin seulement)",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjBAk0Qu8bj6s4LlVLvMmMCzPIXZw5KH5Hv1rVkQ6RQgRRVcrB7sj89GRHe0jIcfHdgdTw5UoyFyqNnXF6Z_b-qeWhjZdjBirzDoQSaVatDyw8hyeM7eh5k-ehsvuyLGInllf9xRtzg7pHzk-A=s4800-w800-h600"
+  },
+  {
+    id: "leclerc", cat: "alimentation", name: "E.Leclerc",
+    lat: 44.5986827, lng: 4.3820154,
+    note: "Le vrai gros hypermarché — 5600 m², vraiment tout y est. Loin pour du quotidien, logique pour un plein complet en arrivant.",
+    rating: 4.1, ratingCount: 4651,
+    address: "490 Rte d'Alès, 07200 Saint-Étienne-de-Fontbellon",
+    phone: "+33 4 75 88 42 00",
+    site: "https://e.leclerc/mag/e-leclerc-aubenas",
+    mapsUrl: "https://maps.google.com/?cid=17588562824131406740",
+    drive: "~40-45 min",
+    hours: "8h30-20h (dim. jusqu'à 12h30)",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjD104tpwKAg502k2ncKU-oeNUbBP2Oy-yPpCx0oqH3wWnOG1iHfPL_UkE50NvudbmhI0Axyt8yGrkyDAegFTshhHBnD86s2UsOa449j4xWNeaMzJz0yZiBoauxcI-8SqszmcHnlDWgD1BWFJiWpZWZt=s4800-w650-h370"
+  },
+
+  {
+    id: "banne", cat: "eclipse", name: "Banne",
+    lat: 44.364486, lng: 4.155665,
+    note: "Village perché, vestiges de château, panorama grand ouvert plein ouest sur la vallée du Granzon. Meilleur candidat pour l'éclipse — horizon dégagé, loin de la cohue attendue ailleurs le 12 août.",
+    address: "07460 Banne",
+    mapsUrl: "https://maps.google.com/?cid=290830376680264784",
+    drive: "~12 min",
+    photo: "https://lh3.googleusercontent.com/place-photos/AG9NLjAEbBiaEN-Ng6oRaQWc0y7PJekh79fIMplRSp6b5OMpyNl5MDDJBKTpjSm-dq4j9cBzkLfvnAc-IlwOwI1ZwkkfCA3v0HFEF0ArqapguLrB6CY-ojp_N6D6OfSnpRsYzHnMFMJkJYLvwtVEeg=s4800-w800-h600"
+  }
+];
+
+function glyph(cat) {
+  switch (cat) {
+    case "table":
+      return '<line x1="5" y1="3" x2="5" y2="9" stroke="#fff" stroke-width="1.3"/><line x1="7" y1="3" x2="7" y2="9" stroke="#fff" stroke-width="1.3"/><line x1="6" y1="9" x2="6" y2="13" stroke="#fff" stroke-width="1.3"/><line x1="11" y1="3" x2="11" y2="13" stroke="#fff" stroke-width="1.3"/>';
+    case "bar":
+      return '<path d="M4,3 L12,3 L8.3,7.5 L8.3,12" stroke="#fff" stroke-width="1.3" fill="none" stroke-linejoin="round" stroke-linecap="round"/><line x1="6" y1="12" x2="10.6" y2="12" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/>';
+    case "apied":
+      return '<circle cx="5" cy="11" r="1.8" fill="#fff"/><circle cx="10.5" cy="5" r="1.8" fill="#fff"/>';
+    case "exterieur":
+      return '<polygon points="2,13 8,3 14,13" fill="#fff"/>';
+    case "sensations":
+      return '<path d="M9,2 L4,9 L7,9 L6,14 L12,6 L8,6 Z" fill="#fff"/>';
+    case "interieur":
+      return '<path d="M3,13 A5,5 0 0 1 13,13" fill="none" stroke="#fff" stroke-width="1.4"/><line x1="2" y1="13" x2="14" y2="13" stroke="#fff" stroke-width="1.4"/>';
+    case "village":
+      return '<polygon points="3,8 8,3 13,8 13,13 3,13" fill="#fff"/>';
+    case "alimentation":
+      return '<path d="M3,6 L13,6 L11,13 L5,13 Z" fill="#fff"/><path d="M5.5,6 Q8,2 10.5,6" stroke="#fff" stroke-width="1.1" fill="none"/>';
+    case "eclipse":
+      return '<circle cx="6" cy="8" r="5" fill="#fff"/><circle cx="9.5" cy="6" r="5" fill="#D7A855"/>';
+    default:
+      return '<rect x="4.5" y="4.5" width="7" height="7" fill="#fff" transform="rotate(45 8 8)"/>';
+  }
+}
+
+function makeIcon(spot) {
+  const color = CATS[spot.cat].color;
+  const isEclipse = spot.cat === "eclipse";
+  const size = isEclipse ? 40 : 30;
+  const pulse = isEclipse ? '<span class="pulse-ring"></span>' : '';
+  const html = `<div class="marker-badge" style="--mcolor:${color};width:${size}px;height:${size}px;">${pulse}<svg viewBox="0 0 16 16" width="${size*0.55}" height="${size*0.55}">${glyph(spot.cat)}</svg></div>`;
+  return L.divIcon({
+    html: html,
+    className: "custom-marker",
+    iconSize: [size, size],
+    iconAnchor: [size/2, size/2],
+    popupAnchor: [0, -size/2 - 4]
+  });
+}
+
+function priceTag(level) {
+  return level ? "€".repeat(level) : "";
+}
+
+function metaLine(spot) {
+  const bits = [];
+  if (spot.rating) bits.push(`${spot.rating.toFixed(1)}★ (${spot.ratingCount})`);
+  if (spot.price) bits.push(priceTag(spot.price));
+  if (spot.duration) bits.push(spot.duration);
+  return bits;
+}
+
+function photoBlock(spot, cls) {
+  const meta = CATS[spot.cat];
+  const img = spot.photo ? `<img src="${spot.photo}" alt="${spot.name}" loading="lazy" onerror="this.remove()">` : "";
+  return `<div class="${cls}">${img}<span class="tag-pill" data-cat="${spot.cat}" style="background:${meta.color}">${meta.label}</span></div>`;
+}
+
+function popupHTML(spot) {
+  const siteLine = spot.site ? `<a href="${spot.site}" target="_blank" rel="noopener">Site officiel ↗</a>` : "";
+  const metaBits = metaLine(spot).map(b => `<span>${b}</span>`).join("") + `<span>${spot.drive}</span>`;
+  return `<div class="popup">
+      ${photoBlock(spot, "popup-photo")}
+      <h3>${spot.name}</h3>
+      <p>${spot.note}</p>
+      <div class="pop-meta">${metaBits}</div>
+      <div class="pop-links">
+        <a href="${spot.mapsUrl}" target="_blank" rel="noopener">Itinéraire ↗</a>
+        ${siteLine}
+      </div>
+    </div>`;
+}
+
+const markerById = {};
+const cardById = {};
+let activeCats = new Set(["table","bar","apied","exterieur","sensations","interieur","village","alimentation","eclipse"]);
+let map;
+
+function applyFilter() {
+  SPOTS.forEach(spot => {
+    if (spot.cat === "home") return;
+    const show = activeCats.has(spot.cat);
+    const marker = markerById[spot.id];
+    const card = cardById[spot.id];
+    if (show) {
+      if (!map.hasLayer(marker)) marker.addTo(map);
+      card.style.display = "";
+    } else {
+      if (map.hasLayer(marker)) map.removeLayer(marker);
+      card.style.display = "none";
+    }
+  });
+}
+
+function buildChips() {
+  const order = ["table","bar","alimentation","apied","exterieur","sensations","interieur","village","eclipse"];
+  const container = document.getElementById("chips");
+  order.forEach(cat => {
+    const meta = CATS[cat];
+    const btn = document.createElement("button");
+    btn.className = "chip is-active";
+    btn.dataset.cat = cat;
+    btn.style.setProperty("--c", meta.color);
+    btn.innerHTML = `<span class="dot"></span>${meta.label}`;
+    btn.addEventListener("click", () => {
+      if (activeCats.has(cat)) { activeCats.delete(cat); btn.classList.remove("is-active"); }
+      else { activeCats.add(cat); btn.classList.add("is-active"); }
+      applyFilter();
+    });
+    container.appendChild(btn);
+  });
+}
+
+function buildCards() {
+  const grid = document.getElementById("cardGrid");
+  SPOTS.filter(s => s.cat !== "home").forEach(spot => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", `Centrer la carte sur ${spot.name}`);
+    const metaBits = metaLine(spot).concat([spot.drive]).map(b => `<span>${b}</span>`).join("");
+    card.innerHTML = `
+      ${photoBlock(spot, "card-photo")}
+      <h3>${spot.name}</h3>
+      <p>${spot.note}</p>
+      <div class="card-meta">${metaBits}</div>
+      ${spot.hours ? `<div class="card-hours">${spot.hours}</div>` : ""}
+      <div class="card-links">
+        <a class="card-link" href="${spot.mapsUrl}" target="_blank" rel="noopener">Itinéraire ↗</a>
+        ${spot.site ? `<a class="card-link" href="${spot.site}" target="_blank" rel="noopener">Site officiel ↗</a>` : ""}
+      </div>
+    `;
+    const focusSpot = () => {
+      map.flyTo([spot.lat, spot.lng], 14, { duration: 0.8 });
+      markerById[spot.id].openPopup();
+    };
+    card.addEventListener("click", (e) => { if (e.target.closest("a")) return; focusSpot(); });
+    card.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); focusSpot(); } });
+    cardById[spot.id] = card;
+    grid.appendChild(card);
+  });
+}
+
+function buildAgenda() {
+  const strip = document.getElementById("dayStrip");
+  DAYS.forEach(d => {
+    const cell = document.createElement("div");
+    cell.className = "day-cell" + (d.tendance ? " is-tendance" : "") + (d.eclipse ? " is-eclipse" : "") + (d.warn ? " is-warn" : "");
+    let body = `<div class="day-dow">${d.dow}</div><div class="day-date">${d.date}</div>`;
+    if (d.eclipse) {
+      body += `<svg class="day-eclipse-glyph" viewBox="0 0 16 16" width="20" height="20"><circle cx="6" cy="8" r="5" fill="#EDE7D8"/><circle cx="9.5" cy="6" r="5" fill="${CATS.eclipse.color}"/></svg>`;
+    } else if (d.tendance) {
+      body += `<div class="day-tendance-lbl">tendance<br>favorable</div>`;
+    } else {
+      body += `<div class="day-temp">${d.high}°/${d.low}°</div><div class="day-rain">${d.rain}% pluie</div>`;
+    }
+    if (d.event) body += `<div class="day-event">${d.event}</div>`;
+    cell.innerHTML = body;
+    strip.appendChild(cell);
+  });
+}
+
+function init() {
+  map = L.map("map", { scrollWheelZoom: true });
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 18,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+  }).addTo(map);
+
+  const bounds = [];
+  SPOTS.forEach(spot => {
+    const marker = L.marker([spot.lat, spot.lng], { icon: makeIcon(spot) });
+    marker.bindPopup(popupHTML(spot), { maxWidth: 260 });
+    marker.addTo(map);
+    markerById[spot.id] = marker;
+    bounds.push([spot.lat, spot.lng]);
+  });
+  map.fitBounds(bounds, { padding: [32, 32] });
+
+  buildChips();
+  buildCards();
+  buildAgenda();
+}
+
+window.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
