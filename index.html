@@ -28,6 +28,9 @@
 
 *,*::before,*::after{box-sizing:border-box;}
 html,body{margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+[id]{scroll-margin-top:1.2rem;}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
 body{
   background:var(--calcaire);
   color:var(--nuit);
@@ -104,103 +107,93 @@ h1{
 .intro strong{font-weight:600;}
 .intro .bascule{margin-top:1.9rem;}
 
-.eclipse-figure{
-  background:
-    radial-gradient(115% 85% at 78% 92%, rgba(215,168,85,.22), transparent 62%),
-    var(--nuit);
-  color:var(--calcaire);
-  border-radius:14px;
-  padding:1.7rem 1.2rem 1.4rem;
-  margin:1.9rem 0 1.6rem;
-  text-align:center;
-}
-.eclipse-figure .fig-lead.fig-lead{
-  font-family:'Fraunces',serif;
-  font-style:italic;
-  font-size:1.06rem;
-  line-height:1.55;
-  max-width:36ch;
-  margin:0 auto 1.3rem;
-  color:rgba(237,231,216,.92);
-  text-wrap:balance;
-}
-.sun-arc{max-width:380px;margin:0 auto;}
-.sun-arc text{font-family:'IBM Plex Mono',monospace;fill:var(--calcaire);}
-.sun-arc .lbl{font-size:9px;letter-spacing:.06em;opacity:.75;}
-.sun-arc .lbl-sm{font-size:10.5px;opacity:.95;}
-.eclipse-figure .svg-caption.svg-caption{
-  font-family:'IBM Plex Mono',monospace;
-  font-size:.66rem;
-  letter-spacing:.09em;
-  line-height:1.5;
-  opacity:.68;
-  margin:.9rem 0 0;
-}
-.eclipse-figure .fig-warn.fig-warn{
-  font-size:.83rem;
-  line-height:1.55;
-  max-width:46ch;
-  margin:1.3rem auto 0;
-  padding-top:1.1rem;
-  border-top:1px solid rgba(237,231,216,.18);
-  color:rgba(237,231,216,.8);
-}
-.eclipse-figure .fig-warn strong{color:var(--eclipse-or);}
 
-.summary{margin:0;border-top:1px solid rgba(22,32,28,.14);}
-.sum-row{
+/* ---------- sommaire ---------- */
+.toc{max-width:660px;margin:0 auto;padding:.6rem 1.25rem 2.4rem;}
+.toc-list{list-style:none;margin:0;padding:0;border-top:1px solid rgba(22,32,28,.14);}
+.toc-list li{border-bottom:1px solid rgba(22,32,28,.14);}
+.toc-list a{
   display:grid;
-  grid-template-columns:8.5rem 1fr;
-  gap:.2rem 1.4rem;
-  padding:1rem 0;
-  border-bottom:1px solid rgba(22,32,28,.14);
+  grid-template-columns:3rem 1fr auto;
+  align-items:center;
+  gap:0 1.1rem;
+  padding:.95rem .35rem;
+  text-decoration:none;
+  transition:background .18s ease;
 }
-@media (max-width:560px){.sum-row{grid-template-columns:1fr;}}
-.sum-row dt{
-  font-family:'IBM Plex Mono',monospace;
-  font-size:.67rem;
-  letter-spacing:.13em;
-  text-transform:uppercase;
-  color:var(--chataigne);
-  padding-top:.3rem;
-}
-.sum-row dd{margin:0;font-size:.95rem;line-height:1.62;}
-.stats-band{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  max-width:400px;
-  margin:2.1rem auto .4rem;
-  padding:1rem 0;
-  border-top:1px solid rgba(22,32,28,.14);
-  border-bottom:1px solid rgba(22,32,28,.14);
-  text-align:center;
-}
-.stat{
-  font-family:'IBM Plex Mono',monospace;
-  font-size:.62rem;
-  letter-spacing:.14em;
-  text-transform:uppercase;
-  color:rgba(22,32,28,.55);
-}
-.stat b{
-  display:block;
+.toc-list a:hover,.toc-list a:focus-visible{background:rgba(22,32,28,.045);}
+.toc-list b{
   font-family:'Fraunces',serif;
   font-weight:600;
   font-variation-settings:'opsz' 144,'wght' 600;
-  font-size:1.8rem;
+  font-size:1.55rem;
   line-height:1;
   letter-spacing:-.02em;
   color:var(--chataigne);
-  margin-bottom:.35rem;
+  text-align:right;
 }
-.intro .scroll-cue{
+.toc-list strong{
+  display:block;
+  font-family:'Fraunces',serif;
+  font-weight:600;
+  font-size:1.02rem;
+  margin-bottom:.15rem;
+}
+.toc-list span{display:block;font-size:.86rem;line-height:1.5;opacity:.68;}
+.toc-list a::after{
+  content:"↓";
   font-family:'IBM Plex Mono',monospace;
-  font-size:.68rem;
-  letter-spacing:.1em;
-  text-align:center;
-  opacity:.55;
-  margin:1.4rem 0 0;
+  font-size:.9rem;
+  opacity:.28;
+  transition:opacity .18s ease;
 }
+.toc-list a:hover::after{opacity:.7;}
+
+/* ---------- bande éclipse ---------- */
+.eclipse-band{
+  background:
+    radial-gradient(110% 80% at 82% 90%, rgba(215,168,85,.20), transparent 62%),
+    var(--nuit);
+  color:var(--calcaire);
+  padding:2.2rem 1.25rem;
+  margin:1.6rem 0 0;
+}
+.eclipse-inner{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  align-items:center;
+  gap:1.6rem 2.4rem;
+  max-width:960px;
+  margin:0 auto;
+}
+@media (max-width:760px){.eclipse-inner{grid-template-columns:1fr;gap:1.2rem;}}
+.eclipse-txt h2{
+  font-family:'Fraunces',serif;
+  font-weight:600;
+  font-variation-settings:'opsz' 144,'wght' 600;
+  font-size:clamp(1.9rem,5vw,2.6rem);
+  line-height:1;
+  letter-spacing:-.025em;
+  margin:0 0 .8rem;
+}
+.eclipse-txt p{font-size:.95rem;line-height:1.65;margin:0;color:rgba(237,231,216,.85);}
+.eclipse-txt .eyebrow-light{margin-bottom:.6rem;}
+.eclipse-link{margin-top:1rem !important;}
+.eclipse-link a{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.7rem;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:var(--eclipse-or);
+  text-decoration:none;
+  border-bottom:1px solid rgba(215,168,85,.4);
+  padding-bottom:.15rem;
+}
+.eclipse-link a:hover{border-bottom-color:var(--eclipse-or);}
+.sun-arc{max-width:400px;width:100%;margin:0 auto;}
+.sun-arc text{font-family:'IBM Plex Mono',monospace;fill:var(--calcaire);}
+.sun-arc .lbl{font-size:9px;letter-spacing:.06em;opacity:.75;}
+.sun-arc .lbl-sm{font-size:10.5px;opacity:.95;}
 
 /* ---------- agenda / day strip ---------- */
 .agenda{padding:2.2rem 1.25rem 1rem;max-width:960px;margin:0 auto;}
@@ -212,17 +205,20 @@ h1{
 .day-cell.is-warn{border-color:var(--chataigne);}
 .day-dow{font-family:'IBM Plex Mono',monospace;font-size:.6rem;letter-spacing:.06em;opacity:.55;}
 .day-date{font-family:'Fraunces',serif;font-weight:600;font-size:1.25rem;margin:.15rem 0 .3rem;}
-.day-temp{font-family:'IBM Plex Mono',monospace;font-size:.7rem;}
-.day-rain{font-family:'IBM Plex Mono',monospace;font-size:.64rem;opacity:.6;margin-top:.1rem;}
+.day-wx{margin:.35rem auto .3rem;}
+.day-cell.is-tendance .day-wx{opacity:.4;}
+.day-temp{font-family:'IBM Plex Mono',monospace;font-size:.72rem;font-weight:500;}
+.rain-gauge{height:3px;border-radius:2px;background:rgba(22,32,28,.1);margin:.4rem .3rem .28rem;overflow:hidden;}
+.rain-gauge i{display:block;height:100%;border-radius:2px;background:var(--steel);}
+.day-cell.is-warn .rain-gauge i{background:var(--chataigne);}
+.day-rain{font-family:'IBM Plex Mono',monospace;font-size:.62rem;opacity:.55;}
 .day-cell.is-warn .day-rain{color:var(--chataigne);opacity:1;font-weight:600;}
-.day-eclipse-glyph{margin:.1rem auto 0;}
+.day-eclipse-glyph{margin:.35rem auto .1rem;}
 .day-tendance-lbl{font-family:'IBM Plex Mono',monospace;font-size:.6rem;opacity:.55;line-height:1.3;margin-top:.2rem;}
-.day-event{font-family:'IBM Plex Mono',monospace;font-size:.56rem;line-height:1.3;margin-top:.4rem;padding-top:.4rem;border-top:1px solid rgba(22,32,28,.1);opacity:.75;}
-.day-cell.is-eclipse .day-event{color:var(--nuit);font-weight:600;opacity:1;}
+.day-cell.is-eclipse .day-tendance-lbl{color:var(--nuit);font-weight:600;opacity:.9;}
 .agenda-note{font-size:.82rem;opacity:.65;margin-top:1.1rem;line-height:1.55;max-width:640px;}
 
 /* ---------- rendez-vous de la semaine ---------- */
-.evt-title{margin-top:2.6rem;}
 .evt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;}
 @media (max-width:820px){.evt-grid{grid-template-columns:1fr;}}
 .evt{background:#fff;border:1px solid rgba(22,32,28,.12);border-radius:12px;padding:.9rem;}
@@ -234,6 +230,7 @@ h1{
 .evt-desc{font-size:.85rem;line-height:1.55;opacity:.8;}
 
 /* ---------- filter chips ---------- */
+.map-title{max-width:960px;margin:2.4rem auto -.2rem;padding:0 1.25rem;}
 .chips{
   display:flex;
   flex-wrap:wrap;
@@ -353,21 +350,19 @@ footer a{text-decoration:underline;}
   header.hero{background:none;color:var(--nuit);padding:.5rem 0 1rem;text-align:left;}
   header.hero *{animation:none !important;opacity:1 !important;transform:none !important;}
   header.hero h1{font-size:2rem;line-height:1;margin-bottom:.4rem;}
-  .eyebrow-light,.hero-sub,.stat{color:var(--nuit);}
+  .eyebrow-light,.hero-sub{color:var(--nuit);}
   .hero-sub{font-size:1rem;margin-bottom:.7rem;}
-  .hero-sub em,.stat b{color:var(--nuit);}
-  .intro{padding:.6rem 0 0;max-width:none;}
+  .hero-sub em{color:var(--nuit);}
+  .intro,.toc{padding:.6rem 0 0;max-width:none;}
   .intro p{font-size:.9rem;line-height:1.5;margin-bottom:.6rem;}
-  .eclipse-figure{background:none !important;color:var(--nuit);border:1px solid #999;border-radius:0;padding:.7rem;margin:.8rem 0;text-align:left;}
-  .fig-lead,.fig-warn{color:var(--nuit) !important;margin:0 0 .5rem !important;max-width:none !important;}
-  .fig-warn strong{color:var(--nuit) !important;}
-  .fig-warn{border-color:#999 !important;padding-top:.5rem !important;}
-  .svg-caption{margin:.3rem 0 .5rem !important;}
-  .sum-row{padding:.4rem 0;border-color:#999;}
-  .summary{border-color:#999;}
-  .stats-band{margin:.7rem auto;border-color:#999;padding:.5rem 0;}
-  .stat b{font-size:1.3rem;}
-  .scroll-cue{display:none;}
+  .toc-list,.toc-list li{border-color:#999;}
+  .toc-list a{padding:.35rem 0;}
+  .toc-list a::after{display:none;}
+  .eclipse-band{background:none !important;color:var(--nuit);padding:.6rem 0;margin:.8rem 0;border:1px solid #999;break-inside:avoid;}
+  .eclipse-inner{grid-template-columns:1fr;gap:.4rem;padding:0 .6rem;}
+  .eclipse-txt h2{font-size:1.4rem;}
+  .eclipse-txt p{color:var(--nuit) !important;font-size:.88rem;}
+  .eclipse-link{display:none;}
   .card-photo{display:none;}
   .card{border:1px solid #999;box-shadow:none;break-inside:avoid;margin-bottom:.5rem;}
   .card-grid{grid-template-columns:1fr 1fr;gap:.6rem;}
@@ -375,7 +370,7 @@ footer a{text-decoration:underline;}
   .day-cell{border-color:#999 !important;background:none !important;}
   .evt-grid{grid-template-columns:1fr 1fr;gap:.4rem;}
   .evt{border-color:#999 !important;background:none !important;break-inside:avoid;}
-  .evt-title{margin-top:1.2rem;}
+  .rain-gauge{border:1px solid #999;}
   body{background:#fff;}
   footer{opacity:1;}
 }
@@ -398,10 +393,38 @@ footer a{text-decoration:underline;}
 
   <p><strong>Les Vans</strong>, à dix minutes, occupent le fond du bassin, au carrefour des montagnes cévenoles et des plaines du Vivarais. La ville a longtemps été un point de passage stratégique et son nom viendrait d'un mot celte signifiant « versant ». Elle a eu ses remparts et ses quatorze tours, démantelés à l'arrivée de Bonaparte. Devenue place forte protestante au XVI<sup>e</sup> siècle, elle garde avec toute la région la mémoire des <strong>Camisards</strong>, ce soulèvement cévenol de 1702 contre les dragonnades de Louis XIV. La soie a pris le relais au siècle suivant, avec des filatures et des moulinages qui ont fait descendre les montagnards vers les vallées.</p>
 
-  <p class="bascule">Le séjour tombe aussi sur une éclipse partielle, le 12 août au soir.</p>
+</section>
 
-  <figure class="eclipse-figure">
-    <p class="fig-lead">La lumière baissera d'un coup sans que la nuit tombe vraiment, avec 95 % du disque solaire masqué et le Soleil à seulement 4° au-dessus de l'horizon ouest.</p>
+<nav class="toc" aria-label="Sommaire">
+  <p class="eyebrow">Sommaire</p>
+  <ol class="toc-list">
+    <li><a href="#evenements"><b>6</b><span><strong>Ce qui se passe dans le coin</strong>Marchés, fête votive et animations qui tombent pendant le séjour.</span></a></li>
+    <li><a href="#meteo"><b>8</b><span><strong>La météo au jour le jour</strong>Ce qui est annoncé du 9 au 16 août, prévisions puis tendances.</span></a></li>
+    <li><a href="#eclipse"><b>1</b><span><strong>L'éclipse du 12 août</strong>L'essentiel à savoir avant de choisir son poste d'observation.</span></a></li>
+    <li><a href="#carte"><b>37</b><span><strong>La carte et les adresses</strong>Les tables, les rivières, les villages et les replis de pluie.</span></a></li>
+  </ol>
+</nav>
+
+<section class="agenda" id="evenements">
+  <p class="eyebrow">Ce qui se passe dans le coin</p>
+  <div class="evt-grid" id="evtGrid"></div>
+  <p class="agenda-note">Les comités des fêtes publient souvent les horaires précis deux à trois semaines à l'avance seulement. L'agenda de l'office de tourisme Cévennes d'Ardèche reste la source la plus à jour.</p>
+</section>
+
+<section class="agenda" id="meteo">
+  <p class="eyebrow">La météo au jour le jour</p>
+  <div class="day-strip" id="dayStrip"></div>
+  <p class="agenda-note">Météo croisée entre un outil de prévision (fiable à ~J+7) et l'indice Météo Voyage (tendance département) : semaine globalement favorable, un pic de pluie isolé repéré à l'arrivée. Les jours du 12 au 16 sont des tendances, pas des prévisions fermes.</p>
+</section>
+
+<section class="eclipse-band" id="eclipse">
+  <div class="eclipse-inner">
+    <div class="eclipse-txt">
+      <p class="eyebrow-light">Mercredi 12 août</p>
+      <h2>L'éclipse</h2>
+      <p>La lumière baissera d'un coup sans que la nuit tombe vraiment. Le maximum est attendu vers 20h23, avec 95 % du disque solaire masqué et le Soleil à seulement 4° au-dessus de l'horizon ouest. Les lunettes certifiées ISO 12312-2 sont obligatoires du début à la fin.</p>
+      <p class="eclipse-link"><a href="#carte">Où se poster et le détail pratique, sur la carte</a></p>
+    </div>
 
     <svg class="sun-arc" viewBox="0 0 400 170" role="img" aria-labelledby="sunArcTitle" preserveAspectRatio="xMidYMid meet">
       <title id="sunArcTitle">Le Soleil le 12 août 2026 au-dessus de l'horizon ouest, avec 95% du disque masqué par la Lune au maximum</title>
@@ -414,46 +437,10 @@ footer a{text-decoration:underline;}
       <circle cx="346" cy="106" r="16" fill="#16201C"/>
       <circle cx="340" cy="112" r="16" fill="none" stroke="#D7A855" stroke-width="0.6" opacity="0.6"/>
     </svg>
-    <p class="svg-caption">12 AOÛT 2026 — MAX. 20H23 — 95% DU DISQUE — SOLEIL À 4° D'HORIZON</p>
-
-    <p class="fig-warn">Les <strong>lunettes certifiées ISO 12312-2</strong> sont obligatoires du début à la fin. L'éclipse n'étant jamais totale ici, il n'y a aucun moment où l'œil nu est sûr. Le pourcentage étant à peu près identique partout dans le département, ce qui compte surtout est de trouver un horizon ouest bien dégagé.</p>
-  </figure>
-
-  <p>Pour le reste, ce qu'on a repéré se répartit en trois familles, toutes reportées sur la carte plus bas.</p>
-
-  <dl class="summary">
-    <div class="sum-row">
-      <dt>Manger &amp; boire</dt>
-      <dd>Huit tables vérifiées une par une, de l'étoilé des Vans à l'auberge de Chambonas, auxquelles s'ajoutent les bars, les marchés nocturnes et les producteurs pour remplir le frigo.</dd>
-    </div>
-    <div class="sum-row">
-      <dt>L'eau &amp; le vide</dt>
-      <dd>Descentes du Chassezac en canoë, canyoning, via ferrata et accrobranche. L'essentiel se concentre à un quart d'heure de la maison, du côté de Berrias-et-Casteljau.</dd>
-    </div>
-    <div class="sum-row">
-      <dt>À terre</dt>
-      <dd>Des sentiers au départ du village, cinq villages perchés à visiter en fin de journée quand la chaleur retombe, et de quoi se replier les jours de pluie.</dd>
-    </div>
-  </dl>
-
-  <div class="stats-band">
-    <span class="stat"><b>37</b>adresses</span>
-    <span class="stat"><b>8</b>jours</span>
-    <span class="stat"><b>1</b>éclipse</span>
   </div>
-
-  <p class="scroll-cue">↓ la semaine, puis la carte</p>
 </section>
 
-<section class="agenda">
-  <p class="eyebrow">Pendant le séjour, du 9 au 16 août</p>
-  <div class="day-strip" id="dayStrip"></div>
-  <p class="agenda-note">Météo croisée entre un outil de prévision (fiable à ~J+7) et l'indice Météo Voyage (tendance département) : semaine globalement favorable, un pic de pluie isolé repéré à l'arrivée. Les jours du 12 au 16 sont des tendances, pas des prévisions fermes.</p>
-
-  <p class="eyebrow evt-title">Ce qui se passe dans le coin</p>
-  <div class="evt-grid" id="evtGrid"></div>
-  <p class="agenda-note">Les comités des fêtes publient souvent les horaires précis deux à trois semaines à l'avance seulement. L'agenda de l'office de tourisme Cévennes d'Ardèche reste la source la plus à jour.</p>
-</section>
+<p class="eyebrow map-title" id="carte">La carte et les adresses</p>
 
 <nav class="chips" id="chips" aria-label="Filtrer par catégorie"></nav>
 
@@ -484,15 +471,36 @@ const CATS = {
 };
 
 const DAYS = [
-  { dow: "DIM", date: "9",  high: 32, low: 21, rain: 75, warn: true },
-  { dow: "LUN", date: "10", high: 32, low: 20, rain: 15 },
-  { dow: "MAR", date: "11", high: 35, low: 20, rain: 0,  event: "Marché nocturne · Les Vans" },
-  { dow: "MER", date: "12", tendance: true, eclipse: true, event: "Éclipse 20h23 · Perséides" },
-  { dow: "JEU", date: "13", tendance: true, event: "Chercheur d'or · Les Vans" },
-  { dow: "VEN", date: "14", tendance: true, event: "Fête votive · Chambonas" },
-  { dow: "SAM", date: "15", tendance: true, event: "Marché hebdo · Les Vans" },
+  { dow: "DIM", date: "9",  high: 32, low: 21, rain: 75, wx: "rain",  warn: true },
+  { dow: "LUN", date: "10", high: 32, low: 20, rain: 15, wx: "nuage" },
+  { dow: "MAR", date: "11", high: 35, low: 20, rain: 0,  wx: "soleil" },
+  { dow: "MER", date: "12", tendance: true, eclipse: true },
+  { dow: "JEU", date: "13", tendance: true },
+  { dow: "VEN", date: "14", tendance: true },
+  { dow: "SAM", date: "15", tendance: true },
   { dow: "DIM", date: "16", tendance: true }
 ];
+
+const WX = {
+  soleil: `<svg class="day-wx" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+    <circle cx="12" cy="12" r="4.6" fill="#D7A855"/>
+    <g stroke="#D7A855" stroke-width="1.5" stroke-linecap="round">
+      <line x1="12" y1="1.6" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22.4"/>
+      <line x1="1.6" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22.4" y2="12"/>
+      <line x1="4.6" y1="4.6" x2="6.3" y2="6.3"/><line x1="17.7" y1="17.7" x2="19.4" y2="19.4"/>
+      <line x1="4.6" y1="19.4" x2="6.3" y2="17.7"/><line x1="17.7" y1="6.3" x2="19.4" y2="4.6"/>
+    </g></svg>`,
+  nuage: `<svg class="day-wx" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+    <circle cx="8" cy="7.5" r="3.4" fill="#D7A855"/>
+    <g fill="#5C6B74"><circle cx="10" cy="14.6" r="3.6"/><circle cx="15" cy="13.6" r="4.4"/>
+      <rect x="7.6" y="14.2" width="10.2" height="4.4" rx="2.2"/></g></svg>`,
+  rain: `<svg class="day-wx" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+    <g fill="#5C6B74"><circle cx="9" cy="10" r="3.6"/><circle cx="14.2" cy="9" r="4.4"/>
+      <rect x="6.6" y="9.6" width="10.6" height="4.4" rx="2.2"/></g>
+    <g stroke="#3D5A80" stroke-width="1.7" stroke-linecap="round">
+      <line x1="9.2" y1="16.4" x2="8.2" y2="19.6"/><line x1="12.6" y1="16.4" x2="11.6" y2="19.6"/>
+      <line x1="16" y1="16.4" x2="15" y2="19.6"/></g></svg>`
+};
 
 const EVENTS = [
   {
@@ -978,7 +986,7 @@ const SPOTS = [
   {
     id: "banne", cat: "eclipse", name: "Banne",
     lat: 44.364486, lng: 4.155665,
-    note: "Village perché, vestiges de château, panorama grand ouvert plein ouest sur la vallée du Granzon. Meilleur candidat pour l'éclipse — horizon dégagé, loin de la cohue attendue ailleurs le 12 août.",
+    note: "Village perché, vestiges de château, panorama grand ouvert plein ouest sur la vallée du Granzon. C'est le meilleur poste repéré pour l'éclipse du 12 août, avec un horizon dégagé et beaucoup moins de monde qu'au Pont d'Arc ou au Rocher de Sampzon. Le phénomène commence vers 19h30 et se termine vers 21h15, maximum à 20h23, azimut plein ouest légèrement nord (285 à 290°). Ce qui compte n'est pas le pourcentage de disque masqué, à peu près identique partout dans le département, mais un horizon ouest totalement dégagé. Les lunettes certifiées ISO 12312-2:2015 restent obligatoires pendant toute la durée du phénomène, l'éclipse n'étant jamais totale en France.",
     address: "07460 Banne",
     mapsUrl: "https://maps.google.com/?cid=290830376680264784",
     drive: "~12 min",
@@ -1137,13 +1145,16 @@ function buildAgenda() {
     cell.className = "day-cell" + (d.tendance ? " is-tendance" : "") + (d.eclipse ? " is-eclipse" : "") + (d.warn ? " is-warn" : "");
     let body = `<div class="day-dow">${d.dow}</div><div class="day-date">${d.date}</div>`;
     if (d.eclipse) {
-      body += `<svg class="day-eclipse-glyph" viewBox="0 0 16 16" width="20" height="20"><circle cx="6" cy="8" r="5" fill="#EDE7D8"/><circle cx="9.5" cy="6" r="5" fill="${CATS.eclipse.color}"/></svg>`;
+      body += `<svg class="day-eclipse-glyph" viewBox="0 0 16 16" width="24" height="24" aria-hidden="true"><circle cx="6" cy="8" r="5.4" fill="#EDE7D8"/><circle cx="9.6" cy="6" r="5.4" fill="${CATS.eclipse.color}"/></svg>`;
+      body += `<div class="day-tendance-lbl">éclipse<br>vers 20h23</div>`;
     } else if (d.tendance) {
-      body += `<div class="day-tendance-lbl">tendance<br>favorable</div>`;
+      body += WX.soleil + `<div class="day-tendance-lbl">tendance<br>favorable</div>`;
     } else {
-      body += `<div class="day-temp">${d.high}°/${d.low}°</div><div class="day-rain">${d.rain}% pluie</div>`;
+      body += WX[d.wx];
+      body += `<div class="day-temp">${d.high}°/${d.low}°</div>`;
+      body += `<div class="rain-gauge" role="img" aria-label="${d.rain} % de risque de pluie"><i style="width:${d.rain}%"></i></div>`;
+      body += `<div class="day-rain">${d.rain}% pluie</div>`;
     }
-    if (d.event) body += `<div class="day-event">${d.event}</div>`;
     cell.innerHTML = body;
     strip.appendChild(cell);
   });
