@@ -41,32 +41,45 @@ a{color:inherit;}
 
 /* ---------- header / hero ---------- */
 header.hero{
-  background:var(--nuit);
+  background:
+    radial-gradient(115% 75% at 78% 94%, rgba(215,168,85,.22), transparent 60%),
+    radial-gradient(90% 55% at 15% 0%, rgba(62,140,130,.14), transparent 70%),
+    var(--nuit);
   color:var(--calcaire);
-  padding:2.8rem 1.25rem 2.1rem;
+  padding:clamp(3.2rem,9vw,5.5rem) 1.25rem clamp(1.9rem,4vw,2.8rem);
   text-align:center;
 }
 .eyebrow-light{
   font-family:'IBM Plex Mono',monospace;
   font-size:.72rem;
-  letter-spacing:.14em;
+  letter-spacing:.16em;
   text-transform:uppercase;
-  opacity:.65;
-  margin:0 0 .9rem;
+  color:rgba(237,231,216,.62);
+  margin:0 0 1.1rem;
 }
+.eyebrow-light .sep{color:var(--eclipse-or);}
 h1{
   font-family:'Fraunces',serif;
   font-weight:600;
-  font-size:clamp(2.1rem,6vw,3.4rem);
-  margin:0 0 .7rem;
-  letter-spacing:-.01em;
+  font-variation-settings:'opsz' 144,'wght' 600;
+  font-size:clamp(2.9rem,12.5vw,6rem);
+  line-height:.9;
+  letter-spacing:-.035em;
+  margin:0 0 1.15rem;
+  text-wrap:balance;
 }
 .hero-sub{
-  font-size:.98rem;
-  max-width:480px;
-  margin:0 auto 1.9rem;
-  opacity:.85;
+  font-family:'Fraunces',serif;
+  font-style:italic;
+  font-weight:500;
+  font-size:clamp(1.02rem,2.6vw,1.3rem);
+  line-height:1.45;
+  max-width:35ch;
+  margin:0 auto 2.3rem;
+  color:rgba(237,231,216,.9);
+  text-wrap:balance;
 }
+.hero-sub em{color:var(--eclipse-or);}
 .sun-arc{max-width:420px;margin:0 auto;}
 .sun-arc text{font-family:'IBM Plex Mono',monospace;fill:var(--calcaire);}
 .sun-arc .lbl{font-size:9px;letter-spacing:.06em;opacity:.75;}
@@ -76,7 +89,34 @@ h1{
   font-size:.66rem;
   letter-spacing:.09em;
   opacity:.68;
-  margin:.7rem 0 0;
+  margin:.7rem 0 1.9rem;
+}
+.hero-stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  max-width:400px;
+  margin:0 auto;
+  padding:.95rem 0;
+  border-top:1px solid rgba(237,231,216,.22);
+  border-bottom:1px solid rgba(237,231,216,.22);
+}
+.stat{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:.62rem;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:rgba(237,231,216,.6);
+}
+.stat b{
+  display:block;
+  font-family:'Fraunces',serif;
+  font-weight:600;
+  font-variation-settings:'opsz' 144,'wght' 600;
+  font-size:1.8rem;
+  line-height:1;
+  letter-spacing:-.02em;
+  color:var(--eclipse-or);
+  margin-bottom:.35rem;
 }
 .hero>*{animation:rise .7s ease both;}
 .hero .eyebrow-light{animation-delay:0s;}
@@ -84,6 +124,7 @@ h1{
 .hero .hero-sub{animation-delay:.16s;}
 .hero .sun-arc{animation-delay:.26s;}
 .hero .svg-caption{animation-delay:.36s;}
+.hero .hero-stats{animation-delay:.44s;}
 @keyframes rise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
 @media (prefers-reduced-motion:reduce){.hero>*{animation:none;}}
 
@@ -225,6 +266,13 @@ footer a{text-decoration:underline;}
   .chips,#map,.sun-arc{display:none !important;}
   header.hero{background:none;color:var(--nuit);padding:.5rem 0 1rem;text-align:left;}
   header.hero *{animation:none !important;opacity:1 !important;transform:none !important;}
+  header.hero h1{font-size:2rem;line-height:1;margin-bottom:.4rem;}
+  .eyebrow-light,.hero-sub,.stat{color:var(--nuit);}
+  .hero-sub{font-size:1rem;margin-bottom:.7rem;}
+  .hero-sub em,.stat b{color:var(--nuit);}
+  .svg-caption{margin-bottom:.8rem;}
+  .hero-stats{margin:0;border-color:#999;padding:.5rem 0;}
+  .stat b{font-size:1.3rem;}
   .card-photo{display:none;}
   .card{border:1px solid #999;box-shadow:none;break-inside:avoid;margin-bottom:.5rem;}
   .card-grid{grid-template-columns:1fr 1fr;gap:.6rem;}
@@ -238,9 +286,9 @@ footer a{text-decoration:underline;}
 <body>
 
 <header class="hero">
-  <p class="eyebrow-light">Carnet de terrain · Ardèche méridionale</p>
+  <p class="eyebrow-light">9 → 16 août 2026 <span class="sep">·</span> Ardèche méridionale</p>
   <h1>Autour des Assions</h1>
-  <p class="hero-sub">37 adresses vérifiées — du croissant du matin à l'éclipse du soir.</p>
+  <p class="hero-sub">Tout ce qu'on a vérifié à moins de 35 minutes de la maison — du croissant du matin à <em>l'éclipse du soir</em>.</p>
 
   <svg class="sun-arc" viewBox="0 0 400 170" role="img" aria-labelledby="sunArcTitle" preserveAspectRatio="xMidYMid meet">
     <title id="sunArcTitle">Le Soleil le 12 août 2026 au-dessus de l'horizon ouest, avec 95% du disque masqué par la Lune au maximum</title>
@@ -254,6 +302,12 @@ footer a{text-decoration:underline;}
     <circle cx="340" cy="112" r="16" fill="none" stroke="#D7A855" stroke-width="0.6" opacity="0.6"/>
   </svg>
   <p class="svg-caption">12 AOÛT 2026 — MAX. 20H23 — 95% DU DISQUE — SOLEIL À 4° D'HORIZON</p>
+
+  <div class="hero-stats">
+    <span class="stat"><b>37</b>adresses</span>
+    <span class="stat"><b>8</b>jours</span>
+    <span class="stat"><b>1</b>éclipse</span>
+  </div>
 </header>
 
 <section class="agenda">
